@@ -327,19 +327,26 @@ def design_grna(
     pam: str = "NGG",
     min_efficiency: float = 0.0,
     max_off_targets: int = 100,
+    genome: Optional[str] = None,
+    max_mismatches: int = 3,
 ) -> Optional[dict]:
     """Design a gRNA for a target sequence.
 
     Finds the best gRNA in the target sequence based on:
     - PAM compatibility
     - Efficiency score
-    - Off-target count
+
+    Off-targets are only counted when a genome is supplied. Without one the
+    search cannot run and ``off_targets`` is ``None`` (not measured), never an
+    empty list — an empty list would read as "zero off-targets found".
 
     Args:
         target: Target DNA sequence.
         pam: PAM sequence (default NGG).
         min_efficiency: Minimum efficiency score threshold.
         max_off_targets: Maximum allowed off-target sites.
+        genome: Optional genome sequence to scan for off-targets.
+        max_mismatches: Mismatch tolerance for the off-target scan.
 
     Returns:
         Dictionary with 'sequence', 'efficiency', 'off_targets', and 'pam'
@@ -377,10 +384,16 @@ def design_grna(
     if best_grna is None:
         return None
 
+    off_targets: Optional[list[dict]] = None
+    if genome:
+        off_targets = find_off_target_sites_indexed(
+            best_grna, genome, max_mismatches=max_mismatches
+        )
+
     return {
         "sequence": best_grna,
         "efficiency": round(best_score, 4),
-        "off_targets": [],
+        "off_targets": off_targets,
         "pam": pam_upper,
         "max_off_targets": max_off_targets,
     }
@@ -467,7 +480,9 @@ def design_grna_cas13(
 
     Returns:
         Dictionary with 'sequence', 'efficiency', 'off_targets', and 'pfs'
-        keys, or None if no valid gRNA is found.
+        keys, or None if no valid gRNA is found. ``off_targets`` is always
+        ``None``: no RNA off-target search is implemented, and an empty list
+        must not be read as "zero off-targets".
     """
     if not target:
         return None
@@ -502,7 +517,7 @@ def design_grna_cas13(
     return {
         "sequence": best_grna,
         "efficiency": round(best_score, 4),
-        "off_targets": [],
+        "off_targets": None,
         "pfs": pfs_upper,
     }
 
@@ -511,6 +526,8 @@ def design_grna_cas12a(
     target: str,
     pam: str = "TTTV",
     min_efficiency: float = 0.0,
+    genome: Optional[str] = None,
+    max_mismatches: int = 3,
 ) -> Optional[dict]:
     """Design a Cas12a (Cpf1) gRNA for a target sequence.
 
@@ -520,10 +537,13 @@ def design_grna_cas12a(
         target: Target DNA sequence.
         pam: PAM sequence (default TTTV, V = A/C/G).
         min_efficiency: Minimum efficiency score threshold.
+        genome: Optional genome sequence to scan for off-targets.
+        max_mismatches: Mismatch tolerance for the off-target scan.
 
     Returns:
         Dictionary with 'sequence', 'efficiency', 'off_targets', and 'pam'
-        keys, or None if no valid gRNA is found.
+        keys, or None if no valid gRNA is found. ``off_targets`` is ``None``
+        when no genome is supplied (not measured).
     """
     if not target:
         return None
@@ -563,10 +583,16 @@ def design_grna_cas12a(
     if best_grna is None:
         return None
 
+    off_targets: Optional[list[dict]] = None
+    if genome:
+        off_targets = find_off_target_sites_indexed(
+            best_grna, genome, max_mismatches=max_mismatches
+        )
+
     return {
         "sequence": best_grna,
         "efficiency": round(best_score, 4),
-        "off_targets": [],
+        "off_targets": off_targets,
         "pam": pam_upper,
     }
 

@@ -117,17 +117,20 @@ graph LR
     end
 
     subgraph Solvers["Our Solvers"]
-        PF --> ESM[ESM/AlphaFold<br/>Embedding-based]
+        PF --> EMB["k-mer hash embedding<br/>(no structure model)"]
         PD --> KMER[k-mer LM<br/>Scoring]
-        GA --> GREEDY[Greedy Assembly<br/>Overlap Graph]
-        MSA --> PROG[Progressive<br/>Alignment]
-        HA --> PAR[Partitioning<br/>Heuristic]
-        MPO --> LP[scipy.linprog<br/>LP Relaxation]
-        GCD --> BFS[BFS<br/>Path Finding]
-        PTD --> NJ[Neighbor-Joining<br/>Approximation]
-        RNA --> DYN[Dynamic Programming<br/>Approximation]
+        GA --> GREEDY["Greedy overlap merge<br/>O(R²)"]
+        MSA --> ROADMSA["Not implemented<br/>roadmap"]
+        HA --> PAR["Greedy read co-occurrence<br/>(no MEC objective)"]
+        MPO --> LP["scipy.linprog<br/>LP relaxation only"]
+        GCD --> BFS["Logic-gate sim + BFS path<br/>(no topology search)"]
+        PTD --> ROADPTD["Not implemented<br/>roadmap"]
+        RNA --> ROADRNA["Not implemented<br/>roadmap"]
     end
 ```
+
+Measured scaling for the two hot paths, with the reproduction script, is in
+[`docs/BOTTLENECK_DISCOVERY.md`](docs/BOTTLENECK_DISCOVERY.md) (`benchmarks/scaling_probe.py`).
 
 ### Multi-Agent Coordination
 
@@ -196,7 +199,7 @@ docker-compose up -d
 
 | Module | Description | Key Algorithms |
 |--------|-------------|----------------|
-| `crispr` | Guide RNA design, off-target prediction | Rule Set 2, CFD scoring, Cas9/Cas12a/Cas13, Base/Prime Editing |
+| `crispr` | Guide RNA design, off-target prediction | Rule Set 2-inspired efficiency heuristic, CFD-inspired mismatch score, k-mer indexed off-target search, Cas9/Cas12a/Cas13, Base/Prime Editing |
 | `protein` | Protein sequence analysis, design | Stability prediction, pI calculation, secondary structure |
 | `genomics` | Variant calling, assembly, phasing | Pileup calling, greedy assembly, chromosome-aware phasing |
 | `synbio` | Genetic circuit design, pathway optimization | Logic gates, flux optimization, MoClo, RBS, promoters, terminators |
@@ -204,13 +207,13 @@ docker-compose up -d
 | `metabolic` | FBA, strain optimization | Greedy LP, FVA, GPR rules, robustness analysis, flux sampling |
 | `aiml` | Protein LMs, variant effect, DTI | k-mer embeddings, cosine similarity, model registry, caching |
 | `biosecurity` | Sequence screening, compliance | Risk scoring, dual-use detection, BSL classification, watermarking |
-| `integration` | Knowledge graph, event bus, digital twin | SPARQL, GraphML, shortest path, connected components |
+| `integration` | Knowledge graph, event bus, digital twin | SPARQL-like query subset, GraphML export, BFS shortest path, connected components |
 | `pipeline` | Multi-step workflow composition | Chaining, async, parallel, conditional, retry, metrics |
 | `sizing` | Tier recommendations, cost/timeline estimates | Lab/startup/pharma profiles, serialization |
 
 ## Research Foundation
 
-Built on 100-agent research across 10 clusters:
+Built on 99 research documents across 10 clusters (`research/`):
 - CRISPR-Cas Systems (Cas9, Cas12, Cas13, base/prime editing)
 - Protein Engineering (de novo design, structure prediction, stability)
 - Synthetic Biology (genetic circuits, pathways, DNA synthesis)
@@ -222,21 +225,31 @@ Built on 100-agent research across 10 clusters:
 - AI/ML for Genomics (protein LMs, variant effect, DTI, GFMs)
 - Integrated Systems (KG, event buses, multi-agent, digital twins)
 
-## NP-Hard Problems Addressed
+## NP-Hard Problems in Scope
 
-- Protein folding (Unger & Moult 1993)
-- Protein design (Pierce & Winfree 2002)
-- Genome assembly (Medvedev 2007)
+Implemented (heuristic or relaxation):
+
+- Genome assembly (Medvedev 2007) — greedy overlap merge, O(R²)
+- Haplotype assembly (MEC formulation) — greedy read co-occurrence grouping, no MEC objective
+- Metabolic pathway optimization (MILP) — `scipy.linprog` LP relaxation only, no integer knockout design
+- Gene circuit design (combinatorial) — logic-gate evaluation and BFS path finding, no topology search
+- Protein design (Pierce & Winfree 2002) — k-mer scoring heuristic
+- Protein folding (Unger & Moult 1993) — k-mer hash embeddings, no structure model
+
+Not implemented (roadmap):
+
 - Multiple sequence alignment (Wang & Jiang 1994)
-- Haplotype assembly (MEC formulation)
-- Metabolic pathway optimization (MILP)
-- Gene circuit design (combinatorial)
 - Phylogenetic tree reconstruction
 - RNA inverse folding
 
+See [`docs/BOTTLENECK_DISCOVERY.md`](docs/BOTTLENECK_DISCOVERY.md) for measured bottlenecks,
+citations, and time estimates.
+
 ## Tests
 
-1114 tests passing across 11 modules. All modules follow TDD (test-first, red-green-refactor).
+`pytest --collect-only -q` collects 1,098 tests; `pytest -q` reports **1,098 passed, 1 skipped**
+(the skip is `tests/test_properties.py`, which requires the optional `hypothesis` package).
+All modules follow TDD (test-first, red-green-refactor).
 
 ## License
 

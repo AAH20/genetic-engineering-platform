@@ -24,6 +24,7 @@
         h1 { color: var(--accent); margin-bottom: 0.5rem; font-size: 2rem; }
         h2 { color: var(--accent); margin: 2rem 0 1rem; font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
         .subtitle { color: #8b949e; margin-bottom: 2rem; font-size: 1.1rem; }
+        .note { color: #8b949e; font-size: 0.85rem; border-left: 3px solid #d29922; padding-left: 0.75rem; }
         .diagram-container {
             background: var(--card);
             border: 1px solid var(--border);
@@ -65,7 +66,11 @@
 </head>
 <body>
     <h1>🧬 Genetic Engineering Platform</h1>
-    <p class="subtitle">Unified Macro Architecture — 10 Research Clusters, 100 Agents, 10 Domains</p>
+    <p class="subtitle">Unified Macro Architecture — 10 Research Clusters, 99 Research Documents, 10 Domains</p>
+    <p class="note">Research landscape: third-party tools named in this document (AlphaFold2, ESMFold,
+    MAFFT, RAxML-NG, COBRApy, CHOPCHOP, Cello…) are reference points from the literature, not
+    dependencies implemented in this repository. Implemented algorithms are listed in the README
+    module table.</p>
 
     <!-- System Overview -->
     <h2>1. System Overview</h2>
@@ -166,7 +171,7 @@ flowchart TB
         P5[Phylogenetic Trees<br/>NP-hard]
     end
 
-    subraph NPHard["🟠 NP-Hard"]
+    subgraph NPHard["🟠 NP-Hard"]
         H1[Haplotype Assembly<br/>MEC Formulation]
         H2[Metabolic Pathway<br/>MILP]
         H3[Gene Circuit Design<br/>Combinatorial]
@@ -326,7 +331,7 @@ flowchart TB
     <!-- Research Coverage -->
     <h2>7. Research Coverage Matrix</h2>
     <div class="diagram-container">
-        <div class="diagram-title">10 Clusters × 10 Agents = 100 Research Topics</div>
+        <div class="diagram-title">10 Clusters × 10 Topics (99 documents in research/)</div>
         <div class="mermaid">
 flowchart LR
     subgraph C1["Cluster 1: CRISPR-Cas"]

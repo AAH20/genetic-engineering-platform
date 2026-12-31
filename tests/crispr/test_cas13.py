@@ -67,4 +67,5 @@ class TestCas13Design:
         target = "GAGUCCGAGCAGAAGAAGAA" + "ACGUACGUAC" + "A"
         result = design_grna_cas13(target)
         assert "off_targets" in result
-        assert isinstance(result["off_targets"], list)
+        # No RNA off-target search exists -> not measured. Must be None, not [].
+        assert result["off_targets"] is None

@@ -63,4 +63,15 @@ class TestCas12aDesign:
         target = "TTTG" + "GAGTCCGAGCAGAAGAAGAA" + "ACGT"
         result = design_grna_cas12a(target)
         assert "off_targets" in result
+        # No genome supplied -> not measured. Must be None, not [].
+        assert result["off_targets"] is None
+
+    def test_off_targets_measured_when_genome_supplied(self):
+        target = "TTTG" + "GAGTCCGAGCAGAAGAAGAA" + "ACGT"
+        first = design_grna_cas12a(target)
+        assert first is not None
+        genome = "ACGT" * 200 + first["sequence"] + "ACGT" * 200
+        result = design_grna_cas12a(target, genome=genome)
+        assert result is not None
         assert isinstance(result["off_targets"], list)
+        assert any(ot["sequence"] == first["sequence"] for ot in result["off_targets"])
